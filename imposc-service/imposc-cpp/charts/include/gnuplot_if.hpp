@@ -29,7 +29,7 @@ namespace charts
 
 		if (withKey)
 		{
-			result += " set key below box;";
+			result += " set key below height 1;";
 		}
 
 		result += " set title '";
@@ -55,7 +55,7 @@ namespace charts
 		return {std::ofstream(tmpname), std::string(tmpname)};
 	}
 
-	inline std::string prepare_plot(const std::vector<dynamics::Impact> &impacts, const std::string &title, const std::string &marker)
+	inline std::string prepare_plot(const std::vector<dynamics::Impact> &impacts, const std::string &title, const std::string &marker, const std::string &columns="1:2")
 	{
 		auto outpair = temp_file_stream();
 
@@ -70,7 +70,7 @@ namespace charts
 				<< std::endl;}
 				);
 		
-		return " '" + data_file + "' title '" + title + "' with " + marker;
+		return " '" + data_file + "' using " + columns + " title '" + title + "' with " + marker;
 	}
 
 

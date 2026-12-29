@@ -1,4 +1,7 @@
+import io
+
 import pytest
+from PIL import Image
 
 
 @pytest.fixture(scope="module")
@@ -42,6 +45,16 @@ def test_returns_plot(client):
     assert response.status_code == 200
     assert response.mimetype == "image/png"
     assert response.data.startswith(b"\x89PNG")
+
+
+@pytest.mark.parametrize("increments", [10, 50])
+def test_doa_image_size_is_independent_of_increments(client, increments):
+    response = client.post("/api/doa", json={
+        "omega": "2.8", "r": "0.8", "sigma": "0", "max_periods": "100", "max_velocity": "4",
+        "n_v_increments": increments, "n_phi_increments": increments, "n_iterations": "50"})
+
+    assert response.status_code == 200
+    assert Image.open(io.BytesIO(response.data)).size == (1000, 750)
 
 
 def test_reports_invalid_argument(client):

@@ -1,8 +1,10 @@
 #include "doa_plot.hpp"
 #include "gnuplot_if.hpp"
+#include <algorithm>
 #include <thread>
 #include <future>
 #include <iostream>
+#include <sstream>
 
 using namespace dynamics;
 
@@ -193,29 +195,47 @@ namespace charts
 
 		auto doa_data = classifier();
 
-		std::vector < std::string > commands(doa_data.size());
+		// Draw each grid point as a rectangle filling its cell of the grid, so that the 
+		// size of the image does not depend on the number of increments
+		std::ostringstream columns;
 
-		for (const auto &orbit : doa_data)
+		// x:y:xlow:xhigh:ylow:yhigh - uses column(1) rather than $1, which the shell would expand
+		columns << "1:2:1:(column(1)+" << 1.0 / n_phi_increments << "):(column(2)-" << max_velocity / n_v_increments << "):2";
+
+		const std::string style = "boxxyerror fillstyle solid noborder";
+
+		// Chaotic motion can generate hundreds of spurious long orbits, whose legend would 
+		// leave no room for the plot, so only distinguish the most common ones
+		const size_t max_orbits = 20;
+
+		std::vector < std::pair < std::string, std::vector < Impact > > > orbits(doa_data.begin(), doa_data.end());
+
+		std::stable_sort(orbits.begin(), orbits.end(), 
+			[] (const auto &lhs, const auto &rhs) { return lhs.second.size() > rhs.second.size(); });
+
+		std::vector < std::string > commands;
+
+		std::vector < Impact > others;
+
+		for (size_t i = 0; i < orbits.size(); ++i)
 		{
-			commands.push_back(prepare_plot(orbit.second, orbit.first, "points pointtype 5 pointsize 1"));
+			const auto &impacts = orbits[i].second;
 
-			std::cout << orbit.first << std::endl;
+			if (i < max_orbits)
+			{
+				commands.push_back(prepare_plot(impacts, orbits[i].first, style, columns.str()));
+			}
+			else
+			{
+				others.insert(others.end(), impacts.begin(), impacts.end());
+			}
 		}
 
-		int mult = 10;
-		float aspect_ratio = 0.75;
-		int sizeX = 0;
-
-		if (n_phi_increments > n_v_increments)
+		if (!others.empty())
 		{
-			sizeX = mult*n_phi_increments;
-		}
-		else
-		{
-			sizeX = mult*n_v_increments;
+			commands.push_back(prepare_plot(others, "other", style + " linecolor rgb 'gray'", columns.str()));
 		}
 
-		do_plot(commands, outfile, parameters, true, sizeX, sizeX*aspect_ratio);
-
+		do_plot(commands, outfile, parameters, true);
 	}
 }
