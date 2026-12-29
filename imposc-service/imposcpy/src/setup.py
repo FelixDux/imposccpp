@@ -30,7 +30,7 @@ def get_gcc(start_version):
         get_gcc(start_version-1)
     
 
-get_gcc(12)
+get_gcc(20)
 
 libs_path = Path(__file__).absolute().parent.parent.parent / "imposc-cpp/libs"
 libs_path_str = str(libs_path)

@@ -1,12 +1,10 @@
 SHELL := /bin/bash
 
-.PHONY: run clean test pylint safety
+.PHONY: clean test pylint safety
 
 PY?=python3.8
 
 PYTHON_ROOT=$(realpath ./imposc-service/imposcpy)
-NODE_ROOT=$(realpath ./imposc-ui)
-NODE_TARGET=$(NODE_ROOT)/node_modules
 VENVDIR?=$(PYTHON_ROOT)/.venv
 VENV=$(VENVDIR)/bin
 GUNICORN=$(VENV)/gunicorn
@@ -17,7 +15,7 @@ MAIN_MODULE=imposc
 PYTHONPATH=$(PYTHON_ROOT)/src
 MARKER=.marker
 
-PORT?=5000
+PORT?=4000
 
 PYTHON=PYTHONPATH=$(PYTHONPATH) $(VENV)/python
 
@@ -72,16 +70,9 @@ clean: clean-venv clean-img clean-build clean-test clean-out clean-pycache  ## D
 cython:  $(REQUIREMENTS).out
 	cd $(PYTHONPATH) && $(PYTHON) $(PYTHONPATH)/setup.py build_ext --inplace  
 
-.PHONY: service
-service: cython
-	cd $(PYTHONPATH) && PYTHONPATH=$(PYTHONPATH) FLASK_APP=$(MAIN_MODULE) $(GUNICORN) --bind localhost:$(PORT) --timeout 180 $(MAIN_MODULE):app
-
-$(NODE_TARGET):
-	cd $(NODE_ROOT) && npm install
-
-.PHONY: ui
-ui: $(NODE_TARGET)
-	cd $(NODE_ROOT) && REACT_APP_IMPOSC_URL="http://127.0.0.1" REACT_APP_IMPOSC_PORT=$(PORT) npm start
+.PHONY: run
+run: cython  ## Launch the app at http://localhost:4000 (override with PORT=...)
+	cd $(PYTHONPATH) && PYTHONPATH=$(PYTHONPATH) FLASK_APP=$(MAIN_MODULE) $(GUNICORN) --bind localhost:$(PORT) --workers 2 --timeout 180 $(MAIN_MODULE):app
 
 .PHONY: repl
 repl: $(REQUIREMENTS).out

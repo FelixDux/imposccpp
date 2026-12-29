@@ -15,7 +15,6 @@ errorfile.txt
 *.cmake
 **/CMakeFiles
 Makefile
-imposc-ui/.eslintcache
 imposc-service/imposc-cpp/Testing
 imposc-service/imposcpy/src/imposc_library.c*
 imposc-service/imposcpy/src/home

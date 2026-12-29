@@ -85,40 +85,55 @@ Various other interesting plots will come later, time permitting, including:
 
 ![Project architecture](architecture.svg)
 
-The core logic is implemented in a C++ library, which calls out to [Gnuplot](http://www.gnuplot.info/) to generate charts. This is bound to a Python package using [Cython](https://cython.readthedocs.io/en/latest/index.html), which in turn is wrapped in a simple Web service. The front end is an equally simple React SPA.
+The core logic is implemented in a C++ library, which calls out to [Gnuplot](http://www.gnuplot.info/) to generate charts. This is bound to a Python package using [Cython](https://cython.readthedocs.io/en/latest/index.html), which in turn is wrapped in a simple Flask web service. The front end is an equally simple HTML page, with a little plain JavaScript, which is served by the same Flask service. There is no separate front-end build or server, so the whole application runs as a single service, in a single Docker container.
+
+The service has the following endpoints:
+
+- `/`: the front end
+- `/api`: a JSON description of the available plots and their parameters, from which the front end generates its input forms
+- `/api/<plot>`: generates a plot (`impacts`, `singularity_set` or `doa`) and returns it as an image
 
 The corresponding project structure is as follows:
 
 - `imposc-service`
     - `imposc-cpp`: C++ library
-    - `imposcpy`: Python project with Flask service and Cython binding to C++ library
-- `imposc-ui`: React app
+    - `imposcpy`: Python project
+        - `src`: Flask service and Cython binding to C++ library
+        - `static`: HTML front end
+        - `test`: Python unit tests
 
 ## Installing and Running
 
-If you have docker installed and are running in a `bash` environment, the simplest way to get started is to run `docker-compose up`. Then you can then access the front-end at http://localhost:80. However, well known issues with Docker networking on MacOS (see e.g. https://stackoverflow.com/questions/46286741/is-there-a-workaround-to-use-the-hosts-network-in-docker-for-mac&usg=AOvVaw3jWqVAMNW5IH3u_4c5khsj&opi=89978449)
+### With Docker
 
-If you encounter this limitation, or just prefer not to use docker, then you will need the following installed (NOTE: **the following instructions have only been successfully tested on Ubuntu and MacOS**):
+If you have [Docker](https://www.docker.com/) installed, the simplest way to get started is to run
 
-- [Python](https://www.python.org/) 3.8 or above
+```bash
+docker compose up --build
+```
+
+Then you can access the application at http://localhost:4000.
+
+### Without Docker
+
+If you prefer not to use Docker, then you will need the following installed (NOTE: **these instructions have only been successfully tested on Ubuntu and MacOS**):
+
+- [Python](https://www.python.org/) 3.8
 - A C++ compiler compatible with Cython, which in practice means `gcc` - see the [Cython docs](https://cython.readthedocs.io/en/latest/index.html) (on MacOS you need to install `gcc` -- the native `gcc` command is just a front end to `clang`)
 - [CMake](https://cmake.org/) (if you want to test the C++ library yourself - it is not needed for the Cython binding)
 - [Gnuplot](http://www.gnuplot.info/)
-- [React](https://reactjs.org/)
 - `make`
 
-To create a Python virtual environment inside the Python project and launch the flask service
+Then run
 
 ```bash
-make service &
+make run
 ```
 
-The first time the service is launched it will build the bindings to the C++ library.
+This creates a Python virtual environment inside the Python project, builds the bindings to the C++ library and launches the application at http://localhost:4000. To use a different port, run e.g. `make run PORT=8080`.
 
-Then initialise and launch the front-end:
+To run the Python unit tests:
 
 ```bash
-make ui
+make test
 ```
-
-Then you can access the front-end at http://localhost:3000.

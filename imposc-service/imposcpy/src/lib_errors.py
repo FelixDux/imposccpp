@@ -14,8 +14,7 @@ class LibErrors:
         """
         errors_path = Path(directory).absolute()
 
-        if not errors_path.exists():
-            errors_path.mkdir()
+        errors_path.mkdir(exist_ok=True)
 
         self._log = errors_path / unique_file_name("txt")
 

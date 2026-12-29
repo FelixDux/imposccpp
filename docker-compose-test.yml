@@ -1,14 +1,5 @@
 version: '3'
 services:
-  test-ui:
-    stdin_open: true
-    build:
-      context: ./imposc-ui
-      dockerfile: Dockerfile.dev
-    volumes:
-      - /app/node_modules
-      - ./imposc-ui:/app
-    command: ["npm", "--version"]  
   test-cpp:
     stdin_open: true
     build:
