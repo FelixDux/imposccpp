@@ -23,9 +23,9 @@ namespace charts
 {
 	inline std::string gnuplot_prefix(const std::string &outfile, const Parameters &params, bool withKey=false, int sizeX=1000, int sizeY=750)
 	{
-		std::string result = "gnuplot -e \"set terminal png size " + std::to_string(sizeX) + "," + std::to_string(sizeY) + 
+		std::string result = "gnuplot -e \"set encoding utf8; set terminal png size " + std::to_string(sizeX) + "," + std::to_string(sizeY) + 
 		"; set output '" + outfile + 
-		"'; set yrange [0:]; set xrange [0 : 1]; set xtics ('0' 0, '{/Symbol p}/{/Symbol w}' 0.5, '2{/Symbol p}/{/Symbol w}' 1) ; set xlabel '{/Symbol f}'; set ylabel 'v'; ";
+		"'; set yrange [0:]; set xrange [0 : 1]; set xtics ('0' 0, 'π/ω' 0.5, '2π/ω' 1) ; set xlabel 'φ'; set ylabel 'v'; ";
 
 		if (withKey)
 		{
@@ -34,8 +34,8 @@ namespace charts
 
 		result += " set title '";
 
-		result += "{/Symbol w}=" + std::to_string(params.get_forcing_frequency());
-		result += ", {/Symbol s}=" + std::to_string(params.get_obstacle_offset());
+		result += "ω=" + std::to_string(params.get_forcing_frequency());
+		result += ", σ=" + std::to_string(params.get_obstacle_offset());
 		result += ", r=" + std::to_string(params.get_coefficient_of_restitution());
 
 		result += "';";
