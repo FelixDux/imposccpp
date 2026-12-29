@@ -1,5 +1,5 @@
-# Use buster rather than slim-buster because we need gcc
-FROM python:3.8-buster
+# Use bookworm rather than slim-bookworm because we need gcc
+FROM python:3.8-bookworm
 
 WORKDIR /usr/src/proj
 
@@ -26,4 +26,4 @@ ENV FLASK_APP=imposc
 # Launch service
 EXPOSE 4000
 ENV CWD=/usr/src/proj/imposcpy/src
-CMD ["gunicorn", "--bind", "localhost:4000", "--timeout", "180", "imposc:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:4000", "--workers", "2", "--timeout", "180", "imposc:app"]

@@ -6,17 +6,6 @@
     "configurations": [ 
     
         {
-            "command": "npm start",
-            "name": "Run npm start",
-            "request": "launch",
-            "type": "node-terminal",
-            "cwd": "${workspaceFolder}/imposc-ui",
-            "autoAttachChildProcesses": true,
-            "env": {
-                "REACT_APP_IMPOSC_URL": "http://127.0.0.1"
-            }
-        },
-        {
             "name": "Python: Flask",
             "type": "python",
             "request": "launch",
@@ -28,7 +17,7 @@
                 "LD_LIBRARY_PATH": "${workspaceFolder}/imposc-service/imposcpy/src"
             },
             "args": [
-                "run"//,
+                "run", "--port", "4000"//,
                 // "--no-debugger"
             ],
             "jinja": true

@@ -1,0 +1,120 @@
+:root {
+  --accent: rgb(186, 175, 238);
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+header {
+  padding: 1rem;
+  background-color: #282c34;
+  color: white;
+  font-size: calc(10px + 2vmin);
+  text-align: center;
+}
+
+header h1 {
+  margin: 0 0 0.5rem;
+}
+
+header a {
+  color: #61dafb;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 2.5rem;
+  padding: 0 4rem;
+  background-color: var(--accent);
+}
+
+button {
+  padding: 0.5rem 1.25rem;
+  border: none;
+  background-color: var(--accent);
+  color: black;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #ddd;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+nav button {
+  border-right: 1px solid #333;
+}
+
+nav button[aria-pressed=true] {
+  background-color: black;
+  color: var(--accent);
+}
+
+main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  padding: 1rem 4rem;
+}
+
+form {
+  flex: 0 0 16rem;
+}
+
+/* The display settings above would otherwise override the hidden attribute */
+[hidden] {
+  display: none;
+}
+
+section {
+  flex: 1 1 20rem;
+}
+
+details {
+  margin-bottom: 1rem;
+}
+
+summary {
+  padding: 0.25rem;
+  background-color: var(--accent);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem;
+}
+
+input {
+  width: 8rem;
+  border: 1px solid var(--accent);
+  font: inherit;
+  text-align: center;
+}
+
+#plot {
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  nav,
+  main {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  form {
+    flex-basis: 100%;
+  }
+}

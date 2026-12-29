@@ -20,8 +20,7 @@ class ImageCache:
         self._size_limit = size_limit
         self._cache_path = Path(directory).absolute()
 
-        if not self._cache_path.exists():
-            self._cache_path.mkdir()
+        self._cache_path.mkdir(exist_ok=True)
 
     @property
     def cache_path(self) -> Path:

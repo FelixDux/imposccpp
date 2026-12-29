@@ -4,23 +4,18 @@ from pathlib import Path
 from inspect import signature, Parameter
 from flask import Flask, request, make_response, send_file, render_template, jsonify, abort
 from markupsafe import Markup
-from flask_cors import CORS
 import logging
 import sys
 
-app = Flask(__name__)
-CORS(app)
+app = Flask(__name__, static_folder=str(Path(__file__).absolute().parent.parent / "static"))
 
 # Set up logging
 sh = logging.StreamHandler(sys.stderr)
 formatter = logging.Formatter('[%(asctime)s] %(levelname)s [%(filename)s.%(funcName)s:%(lineno)d] %(message)s', datefmt='%a, %d %b %Y %H:%M:%S')
 sh.setFormatter(formatter)
 
-flask_logger = logging.getLogger('flask_cors')
-flask_logger.setLevel(logging.DEBUG)
 logger = logging.getLogger('Impact oscillator service')
 logger.setLevel(logging.DEBUG)
-flask_logger.addHandler(sh)
 logger.addHandler(sh)
 
 actions = ImposcActions()
@@ -77,18 +72,23 @@ def bad_endpoint(message: str):
 
 @app.route('/')
 def index():
-    
+    """ Serves the front end """
+    return app.send_static_file('index.html')
+
+@app.route('/api')
+def info():
+    """ Describes the available actions and their parameters """
     logger.log(level=logging.DEBUG, msg=f"Info request received")
 
     return jsonify(actions.info())
 
-@app.route('/<action>', methods=['POST', 'GET'])
+@app.route('/api/<action>', methods=['POST', 'GET'])
 def do_action(action):
     # Get method for action
     
     logger.log(level=logging.DEBUG, msg=f"Action: {action}")
 
-    action_function = getattr(actions, action, None)
+    action_function = getattr(actions, action) if action in actions.info() else None
 
     if action_function:
 
